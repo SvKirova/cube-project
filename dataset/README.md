@@ -40,7 +40,7 @@ Lighting conditions:
 
 The photos were taken using Samsung Galaxy S22 Ultra phone. PRO mode was used to negate the automatic color correction when taking the photos. No additional filters or color correction was applied. 
 
-## Labels (labels.csv)
+## Labels (cube_labels.csv)
 
 The file contains one row per face photo (36 rows), which includes the true sticker colours. This is the ground truth for the evaluation. Because the cube state is identical in all three lighting conditions, the same row applies to all three photos.
 
