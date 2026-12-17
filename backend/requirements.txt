@@ -5,3 +5,6 @@ opencv-python
 numpy
 scikit-learn
 kociemba
+matplotlib
+ipykernel
+pandas

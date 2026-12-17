@@ -1,0 +1,16 @@
+test,model,lighting,accuracy_percent,average_safety,worst_safety
+same light,RGB,daylight,100.0,0.764,0.145
+same light,HSV,daylight,100.0,0.768,0.154
+same light,CIELAB,daylight,100.0,0.813,0.199
+same light,RGB,warm,99.0,0.590,-0.267
+same light,HSV,warm,99.0,0.616,-0.343
+same light,CIELAB,warm,99.0,0.635,-0.365
+same light,RGB,cool,100.0,0.722,0.060
+same light,HSV,cool,100.0,0.727,0.130
+same light,CIELAB,cool,100.0,0.747,0.081
+daylight centres,RGB,warm,61.5,0.108,-0.509
+daylight centres,HSV,warm,78.8,0.182,-0.429
+daylight centres,CIELAB,warm,86.5,0.259,-0.425
+daylight centres,RGB,cool,95.1,0.517,-0.279
+daylight centres,HSV,cool,97.9,0.543,-0.181
+daylight centres,CIELAB,cool,97.9,0.601,-0.175
