@@ -1,0 +1,28 @@
+Test,Color Space,Lighting,Reference Lighting,accuracy_percent,correct_stickers,total_stickers,fully_correct_cubes,total_cubes,average_safety,worst_safety
+Test 1,RGB,daylight,daylight,100.0,288,288,6,6,0.7637,0.1448
+Test 1,HSV,daylight,daylight,100.0,288,288,6,6,0.7683,0.1539
+Test 1,CIELAB,daylight,daylight,100.0,288,288,6,6,0.8127,0.199
+Test 2,RGB,warm,daylight,61.46,177,288,0,6,0.1076,-0.509
+Test 2,HSV,warm,daylight,78.82,227,288,0,6,0.1824,-0.4287
+Test 2,CIELAB,warm,daylight,86.46,249,288,0,6,0.2592,-0.4251
+Test 2,RGB,cool,daylight,95.14,274,288,2,6,0.5174,-0.2794
+Test 2,HSV,cool,daylight,97.92,282,288,3,6,0.543,-0.1806
+Test 2,CIELAB,cool,daylight,97.92,282,288,4,6,0.6013,-0.1749
+Extra,RGB,daylight,warm,87.85,253,288,0,6,0.1588,-0.3197
+Extra,HSV,daylight,warm,92.36,266,288,1,6,0.2597,-0.2531
+Extra,CIELAB,daylight,warm,92.36,266,288,1,6,0.3184,-0.2881
+Test 1,RGB,warm,warm,98.96,285,288,4,6,0.5903,-0.267
+Test 1,HSV,warm,warm,98.96,285,288,4,6,0.6155,-0.3433
+Test 1,CIELAB,warm,warm,98.96,285,288,4,6,0.6349,-0.3646
+Extra,RGB,cool,warm,95.49,275,288,2,6,0.2975,-0.2145
+Extra,HSV,cool,warm,96.18,277,288,2,6,0.35,-0.1501
+Extra,CIELAB,cool,warm,94.1,271,288,1,6,0.3884,-0.2517
+Extra,RGB,daylight,cool,98.96,285,288,5,6,0.5409,-0.0401
+Extra,HSV,daylight,cool,100.0,288,288,6,6,0.5716,0.1177
+Extra,CIELAB,daylight,cool,100.0,288,288,6,6,0.615,0.1269
+Extra,RGB,warm,cool,79.51,229,288,0,6,0.2226,-0.3453
+Extra,HSV,warm,cool,85.42,246,288,0,6,0.2178,-0.2919
+Extra,CIELAB,warm,cool,94.79,273,288,1,6,0.2713,-0.2799
+Test 1,RGB,cool,cool,100.0,288,288,6,6,0.7221,0.0604
+Test 1,HSV,cool,cool,100.0,288,288,6,6,0.7275,0.1299
+Test 1,CIELAB,cool,cool,100.0,288,288,6,6,0.7474,0.0814

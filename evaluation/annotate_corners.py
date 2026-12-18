@@ -37,7 +37,7 @@ for number, path in enumerate(photos, 1):
             points.clear()
         elif key == ord("q"):
             raise SystemExit("Stopped. Run again to continue.")
-        elif key == 13 and len(points) == 4:  # Enter
+        elif key == 13 and len(points) == 4:
             saved[path.stem] = [[x / scale, y / scale] for x, y in points]
             OUTPUT.write_text(json.dumps(saved))
             break
