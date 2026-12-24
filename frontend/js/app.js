@@ -358,14 +358,19 @@ sendButton.addEventListener("click", async function () {
     }
 });
 
-function showSolution(moves) {
-    if (moves.length === 0) {
-        statusText.textContent = "The cube is already solved!";
-        return;
-    }
-    statusText.textContent =
-        "Solution (" + moves.length + " moves): " +
-        moves.join(" ");
+function showSolution(moves, cubeFaces = null) {
+
+    const solutionData = {
+        moves: moves,
+        cube_faces: cubeFaces
+    };
+
+    sessionStorage.setItem(
+        "cubeSolution",
+        JSON.stringify(solutionData)
+    );
+
+    window.location.href = "solution.html";
 }
 
 selectFace("U");

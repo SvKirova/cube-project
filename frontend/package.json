@@ -21,6 +21,7 @@
   "homepage": "https://github.com/SvKirova/cube-project#readme",
   "dependencies": {
     "@tailwindcss/cli": "^4.3.5",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
   }
 }
