@@ -4,7 +4,11 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from color_detection import extract_sticker_colors
-from cube_solver import solve_cube_state
+from cube_solver import (
+    solve_cube_state,
+    identify_sticker_colors,
+    solve_classified_cube
+)
 
 app = FastAPI(title="Rubik's Cube Scanner API")
 
@@ -42,9 +46,11 @@ async def extract_colors(
         result[face_id] = extract_sticker_colors(image)
     return {"colors": result}
 
-@app.post("/solve")
-async def solve(payload: dict):
+
+@app.post("/classify-colors")
+async def classify_colors(payload: dict):
     colors = payload.get("colors")
+
     if not colors:
         raise HTTPException(
             status_code=400,
@@ -52,11 +58,30 @@ async def solve(payload: dict):
         )
 
     try:
-        moves = solve_cube_state(colors)
+        cube_faces = identify_sticker_colors(colors)
 
-        return {
-            "moves": moves
-        }
+        return {"cube_faces": cube_faces}
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+@app.post("/solve")
+async def solve(payload: dict):
+
+    try:
+        if "cube_faces" in payload:
+            moves = solve_classified_cube(payload["cube_faces"])
+
+        elif "colors" in payload:
+            moves = solve_cube_state(payload["colors"])
+
+        else:
+            raise ValueError("No cube colors provided")
+
+        return {"moves": moves}
 
     except ValueError as error:
         raise HTTPException(

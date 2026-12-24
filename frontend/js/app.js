@@ -333,24 +333,30 @@ sendButton.addEventListener("click", async function () {
             throw new Error(data.detail || "Color extraction failed");
         }
 
-        statusText.textContent = "Solving the cube...";
-        const solveResponse = await fetch(
-            API_URL + "/solve",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            }
-        );
+    statusText.textContent = "Classifying colors...";
 
-        const result = await solveResponse.json();
+const classifyResponse = await fetch(
+    API_URL + "/classify-colors",
+    {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    }
+);
 
-        if (!solveResponse.ok) {
-            throw new Error(result.detail || "Could not solve the cube");
-        }
-        showSolution(result.moves);
+const classified = await classifyResponse.json();
+
+if (!classifyResponse.ok) {
+    throw new Error(
+        classified.detail || "Color classification failed"
+    );
+}
+
+showCorrectionPanel(classified.cube_faces, data.colors);
+
+statusText.textContent = "Please review the detected colors.";
     } catch (error) {
         statusText.textContent = error.message;
     } finally {
@@ -367,5 +373,231 @@ function showSolution(moves) {
         "Solution (" + moves.length + " moves): " +
         moves.join(" ");
 }
+
+const correctionPanel = document.getElementById("correction-panel");
+const correctionFaces = document.getElementById("correction-faces");
+const colorPalette = document.getElementById("color-palette");
+const solveBtn = document.getElementById("solve-btn");
+const correctionStatus = document.getElementById("correction-status");
+
+let correctedFaces = null;
+let selectedSticker = null;
+let referenceColors = {};
+
+function showCorrectionPanel(cubeFaces, rawColors) {
+
+    correctedFaces = JSON.parse(JSON.stringify(cubeFaces));
+    selectedSticker = null;
+
+    FACES.forEach(face => {
+        const rgb = rawColors[face.id][4];
+
+        referenceColors[face.id] =
+            `rgb(${rgb[0]}, ${rgb[1]}, ${rgb[2]})`;
+    });
+
+    correctionPanel.hidden = false;
+
+    renderCorrectionFaces();
+    renderColorPalette();
+
+    correctionPanel.scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function renderCorrectionFaces() {
+
+    correctionFaces.innerHTML = "";
+
+    FACES.forEach(face => {
+
+        const faceContainer = document.createElement("div");
+        faceContainer.className = "cube-face";
+
+        const title = document.createElement("h3");
+        title.textContent = face.name;
+
+        const grid = document.createElement("div");
+        grid.className = "sticker-grid";
+
+        correctedFaces[face.id].forEach((color, index) => {
+
+            const sticker = document.createElement("button");
+
+            sticker.className = "sticker";
+            sticker.type = "button";
+            sticker.style.backgroundColor = referenceColors[color];
+
+            sticker.setAttribute(
+                "aria-label",
+                `${face.name}, sticker ${index + 1}, color ${color}`
+            );
+
+            if (index === 4) {
+                sticker.classList.add("center");
+                sticker.disabled = true;
+            }
+
+            if (
+                selectedSticker &&
+                selectedSticker.face === face.id &&
+                selectedSticker.index === index
+            ) {
+                sticker.classList.add("selected");
+            }
+
+            sticker.addEventListener("click", function () {
+
+                selectedSticker = {
+                    face: face.id,
+                    index: index
+                };
+
+                renderCorrectionFaces();
+            });
+
+            grid.appendChild(sticker);
+        });
+
+        faceContainer.appendChild(title);
+        faceContainer.appendChild(grid);
+
+        correctionFaces.appendChild(faceContainer);
+    });
+
+    validateColorCounts();
+}
+
+function renderColorPalette() {
+
+    colorPalette.innerHTML = "";
+
+    FACES.forEach(face => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "palette-color";
+        button.style.backgroundColor = referenceColors[face.id];
+        button.title = face.name;
+        button.setAttribute("aria-label", face.name);
+
+        button.addEventListener("click", function () {
+
+            if (!selectedSticker) {
+                correctionStatus.textContent =
+                    "Please select a sticker first.";
+
+                return;
+            }
+
+            correctedFaces[selectedSticker.face]
+                          [selectedSticker.index] = face.id;
+
+            selectedSticker = null;
+
+            renderCorrectionFaces();
+        });
+
+        colorPalette.appendChild(button);
+    });
+}
+
+function validateColorCounts() {
+
+    const counts = {};
+
+    FACES.forEach(face => {
+        counts[face.id] = 0;
+    });
+
+    Object.values(correctedFaces).forEach(stickers => {
+
+        stickers.forEach(color => {
+            counts[color]++;
+        });
+    });
+
+    const invalidColors = FACES.filter(
+        face => counts[face.id] !== 9
+    );
+
+    if (invalidColors.length > 0) {
+
+        correctionStatus.textContent =
+            invalidColors.map(face =>
+                `${face.name}: ${counts[face.id]}/9`
+            ).join(" | ");
+
+        correctionStatus.style.color = "#dc2626";
+
+        solveBtn.disabled = true;
+
+    } else {
+
+        correctionStatus.textContent =
+            "All color counts are correct.";
+
+        correctionStatus.style.color = "#15803d";
+
+        solveBtn.disabled = false;
+    }
+}
+solveBtn.addEventListener("click", async function () {
+
+    if (!correctedFaces || solveBtn.disabled) {
+        return;
+    }
+
+    solveBtn.disabled = true;
+
+    correctionStatus.textContent = "Solving the cube...";
+    correctionStatus.style.color = "#422006";
+
+    try {
+
+        const response = await fetch(API_URL + "/solve", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                cube_faces: correctedFaces
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.detail || "Could not solve the cube"
+            );
+        }
+
+        correctionStatus.style.color = "#15803d";
+
+        if (result.moves.length === 0) {
+
+            correctionStatus.textContent =
+                "The cube is already solved!";
+
+        } else {
+
+            correctionStatus.textContent =
+                "Solution (" + result.moves.length + " moves): " +
+                result.moves.join(" ");
+        }
+
+    } catch (error) {
+
+        correctionStatus.style.color = "#dc2626";
+        correctionStatus.textContent = error.message;
+
+    } finally {
+
+        solveBtn.disabled = false;
+    }
+});
 
 selectFace("U");

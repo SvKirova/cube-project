@@ -72,47 +72,60 @@ def identify_sticker_colors(colors):
 
 def solve_cube_state(colors):
     cube_faces = identify_sticker_colors(colors)
+    return solve_classified_cube(cube_faces)
+
+
+def solve_classified_cube(cube_faces):
+
+    if not isinstance(cube_faces, dict):
+        raise ValueError("Invalid cube faces")
+
     cube_string = ""
 
     for face in FACE_ORDER:
-        cube_string += "".join(cube_faces[face])
-        
-    print("Face order:", FACE_ORDER)
+
+        stickers = cube_faces.get(face)
+
+        if not isinstance(stickers, list) or len(stickers) != 9:
+            raise ValueError(
+                f"Face {face} must contain exactly 9 stickers"
+            )
+
+        if any(sticker not in FACE_ORDER for sticker in stickers):
+            raise ValueError(
+                f"Face {face} contains invalid colors"
+            )
+
+        if stickers[4] != face:
+            raise ValueError(
+                f"Invalid center sticker on face {face}"
+            )
+
+        cube_string += "".join(stickers)
+
     print("Generated cube string:", cube_string)
-    print("Cube string length:", len(cube_string))
-
-    for face in FACE_ORDER:
-        print(
-            f"{face}: {''.join(cube_faces[face])}"
-        )
-
-    if len(cube_string) != 54:
-        raise ValueError(
-            f"Cube string must contain 54 characters. "
-            f"Current length: {len(cube_string)}"
-        )
 
     for face in FACE_ORDER:
         count = cube_string.count(face)
-
-        print(f"{face}: {count} stickers")
 
         if count != 9:
             raise ValueError(
                 f"Invalid cube: {face} appears {count} times instead of 9"
             )
 
+    solved_cube = "".join(face * 9 for face in FACE_ORDER)
+
+    if cube_string == solved_cube:
+        return []
+
     try:
         solution = kociemba.solve(cube_string)
 
         print("Solution:", solution)
-        print("Number of moves:", len(solution.split()))
+
         return solution.split()
 
     except Exception as error:
-        print("Error type:", type(error).__name__)
-        print("Error message:", str(error))
-        print("Cube string:", cube_string)
         raise ValueError(
             f"Kociemba could not solve the cube: {error}"
         )

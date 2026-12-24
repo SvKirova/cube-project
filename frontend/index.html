@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Rubik's cube scanner</title>
     <link rel="stylesheet" href="css/output.css">
+    <link rel="stylesheet" href="css/correction.css">
 </head>
 
 <body class="bg-rose-50 text-stone-900 min-h-screen">
@@ -47,6 +48,27 @@
         <button id="send" class="btn-go" font-poppins disabled>Detect colours</button>
         <span id="status" class="ml-3 font-poppins text-sm text-yellow-950" role="status"></span>
     </footer>
+
+    <section id="correction-panel" hidden>
+
+    <h2>Review detected colours</h2>
+
+    <p>
+        Select an incorrect sticker and choose its
+        correct colour before solving the cube.
+    </p>
+
+    <div id="correction-faces"></div>
+
+    <div id="color-palette"></div>
+
+    <button id="solve-btn" class="btn-go">
+        Solve cube
+    </button>
+
+    <span id="correction-status"></span>
+
+</section>
 
     <script src="js/warp.js"></script>
     <script src="js/app.js"></script>
