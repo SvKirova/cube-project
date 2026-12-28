@@ -32,6 +32,9 @@ FACES.forEach(function (face) {
 
 let activeFaceId = "U";
 let draggedCornerIndex = -1;
+let correctedFaces = null;
+let selectedSticker = null;
+let referenceColors = {};
 
 const facesNav = document.getElementById("faces");
 const chooseButton = document.getElementById("pick");
@@ -54,10 +57,6 @@ const correctionFaces = document.getElementById("correction-faces");
 const colorPalette = document.getElementById("color-palette");
 const solveBtn = document.getElementById("solve-btn");
 const correctionStatus = document.getElementById("correction-status");
-
-let correctedFaces = null;
-let selectedSticker = null;
-let referenceColors = {};
 
 function drawFaceList() {
     facesNav.innerHTML = "";
@@ -131,6 +130,12 @@ fileInput.addEventListener("change", function (event) {
 
     if (!file) return;
 
+    if (!file.type.startsWith("image/")) {
+        statusText.textContent = "Please choose an image file.";
+        fileInput.value = "";
+        return;
+    }
+
     const photo = new Image();
     const imageUrl = URL.createObjectURL(file);
 
@@ -141,11 +146,13 @@ fileInput.addEventListener("change", function (event) {
         face.corners = [];
         face.straightenedUrl = null;
 
+        correctedFaces = null;
+        correctionPanel.hidden = true;
+
         fileInput.value = "";
         statusText.textContent = "";
 
         selectFace(activeFaceId);
-
         URL.revokeObjectURL(imageUrl);
     };
 
@@ -166,16 +173,18 @@ resetButton.addEventListener("click", function () {
     face.corners = [];
     face.straightenedUrl = null;
 
+    correctedFaces = null;
+    correctionPanel.hidden = true;
+
     selectFace(activeFaceId);
 });
 
 function sizeEditorToPhoto() {
     const photo = faceData[activeFaceId].photo;
 
-    const width = Math.min(
-        stage.clientWidth - 2,
-        photo.naturalWidth,
-        720
+    const width = Math.max(
+        1,
+        Math.min(stage.clientWidth - 2, photo.naturalWidth, 720)
     );
 
     editorCanvas.width = width;
@@ -296,6 +305,9 @@ function mousePositionInPhoto(event) {
 
 editorCanvas.addEventListener("pointerdown", function (event) {
     const face = faceData[activeFaceId];
+
+    if (!face.photo) return;
+
     const mouse = mousePositionInPhoto(event);
     const grabDistance = 16 / editorScale();
 
@@ -372,7 +384,6 @@ function updateResult(saveResult) {
     );
 
     resultCtx.drawImage(straightened, 0, 0);
-
     drawGridLines();
 
     if (saveResult) {
@@ -396,6 +407,12 @@ function drawGridLines() {
     }
 }
 
+async function readJsonResponse(response) {
+    return response.json().catch(function () {
+        return {};
+    });
+}
+
 sendButton.addEventListener("click", async function () {
     sendButton.disabled = true;
     statusText.textContent = "Checking your cube photos...";
@@ -404,6 +421,10 @@ sendButton.addEventListener("click", async function () {
         const formData = new FormData();
 
         for (const face of FACES) {
+            if (!faceData[face.id].straightenedUrl) {
+                throw new Error("Missing face photo");
+            }
+
             const blob = await (
                 await fetch(faceData[face.id].straightenedUrl)
             ).blob();
@@ -411,46 +432,49 @@ sendButton.addEventListener("click", async function () {
             formData.append(face.id, blob, face.id + ".png");
         }
 
-        const response = await fetch(
-            API_URL + "/extract-colors",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
+        const response = await fetch(API_URL + "/extract-colors", {
+            method: "POST",
+            body: formData
+        });
 
-        const data = await response.json();
+        const data = await readJsonResponse(response);
 
         if (!response.ok) {
-            throw new Error("Color extraction failed");
+            throw new Error(data.detail || "Color extraction failed");
         }
 
         statusText.textContent = "Identifying sticker colors...";
 
-        const classifyResponse = await fetch(
-            API_URL + "/classify-colors",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(data)
-            }
-        );
+        const classifyResponse = await fetch(API_URL + "/classify-colors", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
 
-        const classified = await classifyResponse.json();
+        const classified = await readJsonResponse(classifyResponse);
 
         if (!classifyResponse.ok) {
-            throw new Error("Color classification failed");
+            throw new Error(classified.detail || "Color classification failed");
+        }
+
+        if (!classified.cube_faces || !data.colors) {
+            throw new Error("The server returned incomplete color data");
         }
 
         showCorrectionPanel(classified.cube_faces, data.colors);
         statusText.textContent = "";
     } catch (error) {
         statusText.textContent =
-            "We couldn't recognize the sticker colors. Please check your photos and try again.";
+            error instanceof TypeError
+                ? "Cannot connect to the server. Please make sure your backend is running."
+                : "We couldn't recognize the sticker colors. Please check your photos and try again.";
     } finally {
-        sendButton.disabled = false;
+        sendButton.disabled = !FACES.every(function (face) {
+            return faceData[face.id].straightenedUrl !== null;
+        });
+
         drawFaceList();
     }
 });
@@ -486,7 +510,6 @@ function renderCorrectionFaces() {
             "rounded-lg border border-stone-200 bg-rose-50 p-3 text-center sm:p-4";
 
         const title = document.createElement("h3");
-
         title.textContent = face.name;
         title.className = "mb-3 font-poppins text-yellow-950";
 
@@ -506,7 +529,7 @@ function renderCorrectionFaces() {
 
             sticker.setAttribute(
                 "aria-label",
-                `${face.name}, sticker ${index + 1}, ${COLOR_NAMES[color]}`
+                `${face.name}, sticker ${index + 1}, ${COLOR_NAMES[color] || "Unknown"}`
             );
 
             if (index === 4) {
@@ -527,6 +550,8 @@ function renderCorrectionFaces() {
             }
 
             sticker.addEventListener("click", function () {
+                if (index === 4) return;
+
                 selectedSticker = {
                     face: face.id,
                     index: index
@@ -541,7 +566,6 @@ function renderCorrectionFaces() {
 
         faceContainer.appendChild(title);
         faceContainer.appendChild(grid);
-
         correctionFaces.appendChild(faceContainer);
     });
 
@@ -555,13 +579,11 @@ function renderColorPalette() {
         const button = document.createElement("button");
 
         button.type = "button";
-
         button.className =
             "h-10 w-10 cursor-pointer rounded-full border border-stone-400 transition-transform hover:scale-110";
 
         button.style.backgroundColor = referenceColors[face.id];
         button.title = COLOR_NAMES[face.id];
-
         button.setAttribute("aria-label", COLOR_NAMES[face.id]);
 
         button.addEventListener("click", function () {
@@ -586,6 +608,36 @@ function renderColorPalette() {
     });
 }
 
+function hasValidColorCounts() {
+    if (!correctedFaces) return false;
+
+    const counts = {};
+
+    FACES.forEach(function (face) {
+        counts[face.id] = 0;
+    });
+
+    for (const face of FACES) {
+        const stickers = correctedFaces[face.id];
+
+        if (!Array.isArray(stickers) || stickers.length !== 9) {
+            return false;
+        }
+
+        for (const color of stickers) {
+            if (counts[color] === undefined) {
+                return false;
+            }
+
+            counts[color]++;
+        }
+    }
+
+    return FACES.every(function (face) {
+        return counts[face.id] === 9;
+    });
+}
+
 function validateColorCounts() {
     const counts = {};
 
@@ -593,9 +645,18 @@ function validateColorCounts() {
         counts[face.id] = 0;
     });
 
+    if (!correctedFaces) {
+        solveBtn.disabled = true;
+        return;
+    }
+
     Object.values(correctedFaces).forEach(function (stickers) {
+        if (!Array.isArray(stickers)) return;
+
         stickers.forEach(function (color) {
-            counts[color]++;
+            if (counts[color] !== undefined) {
+                counts[color]++;
+            }
         });
     });
 
@@ -616,7 +677,7 @@ function validateColorCounts() {
         solveBtn.disabled = true;
     } else {
         correctionStatus.textContent =
-            "All stickers look correct. You can solve your cube!";
+            "Each color has the correct number of stickers.";
 
         correctionStatus.style.color = "#15803d";
         solveBtn.disabled = false;
@@ -624,13 +685,13 @@ function validateColorCounts() {
 }
 
 solveBtn.addEventListener("click", async function () {
-    if (!correctedFaces || solveBtn.disabled) {
+    if (!correctedFaces || !hasValidColorCounts()) {
+        validateColorCounts();
         return;
     }
 
     solveBtn.disabled = true;
-
-    correctionStatus.textContent = "Solving your cube...";
+    correctionStatus.textContent = "Checking your cube configuration...";
     correctionStatus.style.color = "#422006";
 
     try {
@@ -644,17 +705,28 @@ solveBtn.addEventListener("click", async function () {
             })
         });
 
-        const result = await response.json();
+        const result = await readJsonResponse(response);
+
+        if (response.status === 400 || response.status === 422) {
+            correctionStatus.textContent =
+                "This cube configuration is not valid. The number of stickers is correct, but their arrangement does not represent a possible Rubik's cube. Please check your photos and make sure you selected the correct color for each sticker.";
+
+            correctionStatus.style.color = "#dc2626";
+            return;
+        }
 
         if (!response.ok) {
-            throw new Error("Could not solve the cube");
+            throw new Error("Server error");
+        }
+
+        if (!Array.isArray(result.moves)) {
+            throw new Error("Invalid server response");
         }
 
         correctionStatus.style.color = "#15803d";
 
         if (result.moves.length === 0) {
-            correctionStatus.textContent =
-                "Your cube is already solved!";
+            correctionStatus.textContent = "Your cube is already solved!";
         } else {
             correctionStatus.textContent =
                 "Your solution has " + result.moves.length +
@@ -662,10 +734,16 @@ solveBtn.addEventListener("click", async function () {
         }
     } catch (error) {
         correctionStatus.style.color = "#dc2626";
-        correctionStatus.textContent =
-            "We couldn't solve your cube. Please check the sticker colors and try again.";
+
+        if (error instanceof TypeError) {
+            correctionStatus.textContent =
+                "Cannot connect to the server. Please make sure your backend is running.";
+        } else {
+            correctionStatus.textContent =
+                "Something went wrong while checking your cube. Please try again.";
+        }
     } finally {
-        solveBtn.disabled = false;
+        solveBtn.disabled = !hasValidColorCounts();
     }
 });
 
