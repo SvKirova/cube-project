@@ -1,28 +1,42 @@
-@import url("https://fonts.googleapis.com/css?family=Poppins");
-@import url("https://fonts.googleapis.com/css?family=Vampiro One");
+
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Vampiro+One&display=swap");
+
 @import "tailwindcss";
 
+@source "../index.html";
+@source "../js";
 
 @theme {
-  --font-poppins: "Poppins";
-  --font-vampiro: "Vampiro One";
+    --font-poppins: "Poppins", sans-serif;
+    --font-vampiro: "Vampiro One", cursive;
 }
 
 @layer components {
     .btn-dark {
-        @apply rounded-md bg-yellow-950 px-4 py-2 text-sm font-poppins text-white hover:bg-yellow-900 focus-visible:outline-2 focus-visible:outline-offset-2;
+        @apply rounded-md bg-yellow-950 px-4 py-2 text-sm font-poppins text-white;
+        @apply hover:bg-yellow-900;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2;
     }
 
     .btn-light {
-        @apply rounded-md border text-yellow-950 border-stone-300 font-poppins px-4 py-2 text-sm hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-offset-2;
+        @apply rounded-md border border-stone-300 px-4 py-2;
+        @apply font-poppins text-sm text-yellow-950;
+        @apply hover:bg-stone-200;
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2;
     }
 
     .btn-go {
-        @apply rounded-md bg-emerald-600 px-5 py-2.5 font-poppins text-sm font-medium text-white hover:bg-emerald-700 disabled:bg-stone-300 disabled:text-stone-500;
+        @apply rounded-md bg-emerald-600 px-5 py-2.5;
+        @apply font-poppins text-sm font-medium text-white;
+        @apply hover:bg-emerald-700;
+        @apply disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-stone-500;
     }
 
     .face-btn {
-        @apply flex shrink-0 items-center gap-3 rounded-md border border-stone-200 px-3 py-2 text-left text-sm hover:bg-white lg:w-full;
+        @apply flex shrink-0 items-center gap-3 rounded-md;
+        @apply border border-stone-200 px-3 py-2;
+        @apply text-left text-sm hover:bg-white;
+        @apply lg:w-full;
     }
 
     .face-btn.is-active {
