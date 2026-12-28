@@ -8,7 +8,6 @@
     <title>Rubik's Cube Solution</title>
 
     <link rel="stylesheet" href="css/output.css">
-    <link rel="stylesheet" href="css/solution.css">
 
     <script type="importmap">
     {
@@ -20,31 +19,45 @@
     </script>
 </head>
 
-<body>
+<body class="m-0 min-h-screen bg-rose-50 font-poppins text-yellow-950">
 
-    <header class="solution-header">
-        <h1>Cube Solution Viewer</h1>
+    <header class="mx-auto max-w-6xl px-5 pt-[30px]">
+        <h1 class="mb-2.5 font-vampiro text-3xl">Cube Solution Viewer</h1>
         <p>Rotate and zoom to explore your Rubik's cube.</p>
     </header>
 
-    <main class="solution-container">
+    <main class="mx-auto max-w-6xl p-5">
 
-        <div id="cube-container"></div>
-        <div id="solution-controls">
+        <div id="cube-container" class="h-[550px] w-full overflow-hidden rounded-xl border border-stone-200 bg-white">
+        </div>
 
-    <div id="step-info"></div>
+        <div id="solution-controls" class="mt-5 rounded-xl bg-white p-5 text-center">
 
-    <div id="move-sequence"></div>
+            <div id="step-info" class="mb-[15px] text-lg"></div>
 
-    <div class="playback-buttons">
-        <button id="back-btn">Back</button>
-        <button id="play-btn">Play</button>
-        <button id="next-btn">Next</button>
-    </div>
+            <div id="move-sequence" class="mb-5 flex flex-wrap justify-center gap-2"></div>
 
-</div>
+            <div class="playback-buttons flex justify-center gap-[15px]">
+                <button id="back-btn"
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    Back
+                </button>
 
-        <a href="index.html" class="back-button">
+                <button id="play-btn"
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    Play
+                </button>
+
+                <button id="next-btn"
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    Next
+                </button>
+            </div>
+
+        </div>
+
+        <a href="index.html"
+            class="mt-5 inline-block rounded-lg bg-yellow-950 px-4 py-2 text-md text-white no-underline hover:bg-yellow-800">
             Back to scanner
         </a>
 

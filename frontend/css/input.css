@@ -4,6 +4,7 @@
 @import "tailwindcss";
 
 @source "../index.html";
+@source "../solution.html";
 @source "../js";
 
 @theme {
@@ -41,5 +42,17 @@
 
     .face-btn.is-active {
         @apply border-yellow-950 bg-white shadow-sm;
+    }
+
+    .move-item {
+        @apply rounded-md bg-stone-100 px-3 py-2;
+    }
+
+    .move-item.completed {
+        @apply bg-green-100 text-green-700;
+    }
+
+    .move-item.active {
+        @apply bg-yellow-950 text-white;
     }
 }
