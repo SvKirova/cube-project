@@ -20,22 +20,27 @@
     </script>
 </head>
 
-<body class="m-0 min-h-screen bg-rose-50 font-poppins text-yellow-950">
+<body class="m-0 min-h-screen bg-rose-50 text-stone-900">
 
-    <header class="mx-auto max-w-6xl px-5 pt-[30px]">
-        <h1 class="mb-2.5 font-vampiro text-3xl">Cube Solution Viewer</h1>
-        <p>Rotate and zoom to explore your Rubik's cube.</p>
+    <header class="mx-auto max-w-6xl px-4 pb-4 pt-8">
+        <h1 class="font-vampiro text-2xl text-yellow-950">
+            Cube Solution Viewer
+        </h1>
+
+        <p class="mt-1 font-poppins text-yellow-950">
+            Rotate and zoom to explore your Rubik's cube.
+        </p>
     </header>
 
-    <main class="mx-auto max-w-6xl p-5">
+    <main class="mx-auto max-w-6xl px-4 pb-10">
 
         <div id="cube-container"
             class="h-[550px] w-full overflow-hidden rounded-xl border border-stone-200 bg-white">
         </div>
 
-        <div id="solution-controls" class="mt-5 rounded-xl bg-white p-5 text-center">
+        <div id="solution-controls" class="mt-5 rounded-xl bg-white p-4 font-poppins text-yellow-950 sm:p-6">
 
-            <div id="step-info" class="mb-[15px] text-lg"></div>
+            <div id="step-info" class="mb-[15px] text-center"></div>
 
             <div id="move-sequence" class="mb-5 flex flex-wrap justify-center gap-2"></div>
 
@@ -60,20 +65,20 @@
                 </div>
             </div>
 
-            <div class="playback-buttons flex justify-center gap-3">
+            <div class="flex justify-center gap-3">
 
                 <button id="back-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-md bg-yellow-950 px-4 py-2 font-poppins text-sm text-white hover:bg-yellow-900 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Back
                 </button>
 
                 <button id="play-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-md bg-yellow-950 px-4 py-2 font-poppins text-sm text-white hover:bg-yellow-900 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Play
                 </button>
 
                 <button id="next-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-md bg-yellow-950 px-4 py-2 font-poppins text-sm text-white hover:bg-yellow-900 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Next
                 </button>
 
@@ -82,7 +87,7 @@
         </div>
 
         <a href="index.html"
-            class="mt-5 inline-block rounded-lg bg-yellow-950 px-4 py-2 text-base text-white no-underline hover:bg-yellow-800">
+            class="mt-5 inline-block rounded-md bg-yellow-950 px-4 py-2 font-poppins text-sm text-white no-underline hover:bg-yellow-900">
             Back to scanner
         </a>
 
