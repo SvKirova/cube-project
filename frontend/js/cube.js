@@ -1,8 +1,6 @@
+
 import * as THREE from "three";
-
-import { OrbitControls } from
-    "three/addons/controls/OrbitControls.js";
-
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 const container = document.getElementById("cube-container");
 
@@ -40,7 +38,6 @@ const controls = new OrbitControls(
 
 controls.enableDamping = true;
 controls.enablePan = false;
-
 controls.minDistance = 5;
 controls.maxDistance = 20;
 
@@ -57,7 +54,6 @@ const directionalLight = new THREE.DirectionalLight(
 );
 
 directionalLight.position.set(5, 10, 7);
-
 scene.add(directionalLight);
 
 const COLORS = {
@@ -89,21 +85,14 @@ scene.add(cubeGroup);
 const cubies = [];
 
 function addSticker(cubie, color, position, rotation) {
-
-    const geometry = new THREE.PlaneGeometry(
-        0.83,
-        0.83
-    );
+    const geometry = new THREE.PlaneGeometry(0.83, 0.83);
 
     const material = new THREE.MeshStandardMaterial({
         color: color,
         roughness: 0.5
     });
 
-    const sticker = new THREE.Mesh(
-        geometry,
-        material
-    );
+    const sticker = new THREE.Mesh(geometry, material);
 
     sticker.position.set(...position);
     sticker.rotation.set(...rotation);
@@ -112,12 +101,10 @@ function addSticker(cubie, color, position, rotation) {
 }
 
 function getStickerColor(face, x, y, z) {
-
     let row;
     let col;
 
     switch (face) {
-
         case "U":
             row = z + 1;
             col = x + 1;
@@ -150,109 +137,106 @@ function getStickerColor(face, x, y, z) {
     }
 
     const index = row * 3 + col;
-
     const stickerColor = initialFaces[face][index];
 
     return COLORS[stickerColor];
 }
 
 function createCubie(x, y, z) {
-
     const cubie = new THREE.Group();
 
-    const geometry = new THREE.BoxGeometry(
-        0.96,
-        0.96,
-        0.96
-    );
+    const geometry = new THREE.BoxGeometry(0.96, 0.96, 0.96);
 
     const material = new THREE.MeshStandardMaterial({
         color: 0x151515,
         roughness: 0.7
     });
 
-    const body = new THREE.Mesh(
-        geometry,
-        material
-    );
+    const body = new THREE.Mesh(geometry, material);
 
     cubie.add(body);
 
     const offset = 0.481;
 
-   // Right face
-if (x === 1) {
-    addSticker(cubie, getStickerColor("R", x, y, z),
-        [offset, 0, 0],
-        [0, Math.PI / 2, 0]);
-}
+    if (x === 1) {
+        addSticker(
+            cubie,
+            getStickerColor("R", x, y, z),
+            [offset, 0, 0],
+            [0, Math.PI / 2, 0]
+        );
+    }
 
-// Left face
-if (x === -1) {
-    addSticker(cubie, getStickerColor("L", x, y, z),
-        [-offset, 0, 0],
-        [0, -Math.PI / 2, 0]);
-}
+    if (x === -1) {
+        addSticker(
+            cubie,
+            getStickerColor("L", x, y, z),
+            [-offset, 0, 0],
+            [0, -Math.PI / 2, 0]
+        );
+    }
 
-// Up face
-if (y === 1) {
-    addSticker(cubie, getStickerColor("U", x, y, z),
-        [0, offset, 0],
-        [-Math.PI / 2, 0, 0]);
-}
+    if (y === 1) {
+        addSticker(
+            cubie,
+            getStickerColor("U", x, y, z),
+            [0, offset, 0],
+            [-Math.PI / 2, 0, 0]
+        );
+    }
 
-// Down face
-if (y === -1) {
-    addSticker(cubie, getStickerColor("D", x, y, z),
-        [0, -offset, 0],
-        [Math.PI / 2, 0, 0]);
-}
+    if (y === -1) {
+        addSticker(
+            cubie,
+            getStickerColor("D", x, y, z),
+            [0, -offset, 0],
+            [Math.PI / 2, 0, 0]
+        );
+    }
 
-// Front face
-if (z === 1) {
-    addSticker(cubie, getStickerColor("F", x, y, z),
-        [0, 0, offset],
-        [0, 0, 0]);
-}
+    if (z === 1) {
+        addSticker(
+            cubie,
+            getStickerColor("F", x, y, z),
+            [0, 0, offset],
+            [0, 0, 0]
+        );
+    }
 
-// Back face
-if (z === -1) {
-    addSticker(cubie, getStickerColor("B", x, y, z),
-        [0, 0, -offset],
-        [0, Math.PI, 0]);
-}
+    if (z === -1) {
+        addSticker(
+            cubie,
+            getStickerColor("B", x, y, z),
+            [0, 0, -offset],
+            [0, Math.PI, 0]
+        );
+    }
 
     cubie.position.set(x, y, z);
 
     cubeGroup.add(cubie);
-
     cubies.push(cubie);
 }
 
 for (let x = -1; x <= 1; x++) {
     for (let y = -1; y <= 1; y++) {
         for (let z = -1; z <= 1; z++) {
-
             createCubie(x, y, z);
         }
     }
 }
 
 function animate() {
-
     requestAnimationFrame(animate);
 
     controls.update();
-
     renderer.render(scene, camera);
 }
 
 animate();
 
 window.addEventListener("resize", function () {
-
-    camera.aspect =
-        container.clientWidth / container.clientHeight;
+    camera.aspect = container.clientWidth / container.clientHeight;
 
     camera.updateProjectionMatrix();
 
@@ -271,14 +255,32 @@ const MOVE_CONFIG = {
     B: { axis: "z", layer: -1, direction: 1 }
 };
 
+const speedControl = document.getElementById("speed-control");
+const speedValue = document.getElementById("speed-value");
+
+const SPEEDS = {
+    1: { duration: 2500, label: "Very slow" },
+    2: { duration: 1600, label: "Slow" },
+    3: { duration: 1000, label: "Normal" },
+    4: { duration: 500, label: "Fast" },
+    5: { duration: 200, label: "Very fast" }
+};
+
+speedControl.addEventListener("input", function () {
+    speedValue.textContent = SPEEDS[speedControl.value].label;
+});
+
 let isAnimating = false;
 
-async function executeMove(move, duration = 500) {
-
+async function executeMove(move, duration) {
     if (isAnimating) return false;
 
     if (!/^[URFDLB](2|')?$/.test(move)) {
         throw new Error("Invalid move: " + move);
+    }
+
+    if (duration === undefined) {
+        duration = SPEEDS[speedControl.value].duration;
     }
 
     const config = MOVE_CONFIG[move[0]];
@@ -317,22 +319,17 @@ async function executeMove(move, duration = 500) {
     );
 
     selectedCubies.forEach(cubie => {
-
         cubeGroup.attach(cubie);
 
-        // Prevent floating-point position errors
         cubie.position.set(
             Math.round(cubie.position.x),
             Math.round(cubie.position.y),
             Math.round(cubie.position.z)
         );
 
-        // Snap orientation to exact cube axes
         const matrix = new THREE.Matrix4();
 
-        matrix.makeRotationFromQuaternion(
-            cubie.quaternion
-        );
+        matrix.makeRotationFromQuaternion(cubie.quaternion);
 
         matrix.elements = matrix.elements.map(
             value => Math.round(value)
@@ -351,16 +348,14 @@ async function executeMove(move, duration = 500) {
 
 function animateRotation(pivot, axis, angle, duration) {
     if (duration <= 0) {
-    pivot.rotation[axis] = angle;
-    return Promise.resolve();
-}
+        pivot.rotation[axis] = angle;
+        return Promise.resolve();
+    }
 
     return new Promise(resolve => {
-
         const startTime = performance.now();
 
         function update(currentTime) {
-
             const elapsed = currentTime - startTime;
 
             const progress = Math.min(
@@ -368,20 +363,14 @@ function animateRotation(pivot, axis, angle, duration) {
                 1
             );
 
-            // Smooth start and end
-            const eased =
-                progress * progress * (3 - 2 * progress);
+            const eased = progress * progress * (3 - 2 * progress);
 
             pivot.rotation[axis] = angle * eased;
 
             if (progress < 1) {
-
                 requestAnimationFrame(update);
-
             } else {
-
                 pivot.rotation[axis] = angle;
-
                 resolve();
             }
         }
@@ -404,19 +393,15 @@ const stepInfo = document.getElementById("step-info");
 const moveSequence = document.getElementById("move-sequence");
 
 function updateControls() {
-
-    stepInfo.textContent =
-        `Step ${currentStep} of ${solutionMoves.length}`;
+    stepInfo.textContent = `Step ${currentStep} of ${solutionMoves.length}`;
 
     if (currentStep === solutionMoves.length) {
-
         stepInfo.textContent = "Cube solved!";
     }
 
     moveSequence.innerHTML = "";
 
     solutionMoves.forEach((move, index) => {
-
         const item = document.createElement("span");
 
         item.className = "move-item";
@@ -438,7 +423,8 @@ function updateControls() {
 
     nextBtn.disabled =
         currentStep === solutionMoves.length ||
-        stepInProgress || isPlaying;
+        stepInProgress ||
+        isPlaying;
 
     playBtn.disabled =
         !isPlaying &&
@@ -448,7 +434,6 @@ function updateControls() {
 }
 
 async function nextMove() {
-
     if (
         stepInProgress ||
         currentStep >= solutionMoves.length
@@ -461,21 +446,16 @@ async function nextMove() {
     updateControls();
 
     try {
-
         await executeMove(solutionMoves[currentStep]);
 
         currentStep++;
-
     } finally {
-
         stepInProgress = false;
-
         updateControls();
     }
 }
 
 function inverseMove(move) {
-
     if (move.endsWith("2")) {
         return move;
     }
@@ -488,7 +468,6 @@ function inverseMove(move) {
 }
 
 async function previousMove() {
-
     if (stepInProgress || isPlaying || currentStep === 0) {
         return;
     }
@@ -498,28 +477,21 @@ async function previousMove() {
     updateControls();
 
     try {
-
         const move = solutionMoves[currentStep - 1];
 
         await executeMove(inverseMove(move));
 
         currentStep--;
-
     } finally {
-
         stepInProgress = false;
-
         updateControls();
     }
 }
+
 async function playSolution() {
-
     if (isPlaying) {
-
         isPlaying = false;
-
         updateControls();
-
         return;
     }
 
@@ -533,7 +505,6 @@ async function playSolution() {
         isPlaying &&
         currentStep < solutionMoves.length
     ) {
-
         await nextMove();
     }
 
@@ -543,9 +514,7 @@ async function playSolution() {
 }
 
 async function initializeCube() {
-
     if (!savedSolution) {
-
         updateControls();
 
         stepInfo.textContent =
@@ -555,11 +524,9 @@ async function initializeCube() {
     }
 
     if (!savedSolution.cube_faces) {
-
         const reverseMoves = [...solutionMoves].reverse();
 
         for (const move of reverseMoves) {
-
             await executeMove(inverseMove(move), 0);
         }
     }

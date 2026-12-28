@@ -29,7 +29,8 @@
 
     <main class="mx-auto max-w-6xl p-5">
 
-        <div id="cube-container" class="h-[550px] w-full overflow-hidden rounded-xl border border-stone-200 bg-white">
+        <div id="cube-container"
+            class="h-[550px] w-full overflow-hidden rounded-xl border border-stone-200 bg-white">
         </div>
 
         <div id="solution-controls" class="mt-5 rounded-xl bg-white p-5 text-center">
@@ -38,27 +39,50 @@
 
             <div id="move-sequence" class="mb-5 flex flex-wrap justify-center gap-2"></div>
 
-            <div class="playback-buttons flex justify-center gap-[15px]">
+            <div class="mb-5 flex flex-col items-center gap-2">
+                <label for="speed-control" class="text-sm font-medium">
+                    Animation speed: <span id="speed-value">Normal</span>
+                </label>
+
+                <input
+                    id="speed-control"
+                    type="range"
+                    min="1"
+                    max="5"
+                    value="3"
+                    step="1"
+                    class="w-48 cursor-pointer accent-yellow-950"
+                >
+
+                <div class="flex w-48 justify-between text-xs text-stone-500">
+                    <span>Slow</span>
+                    <span>Fast</span>
+                </div>
+            </div>
+
+            <div class="playback-buttons flex justify-center gap-3">
+
                 <button id="back-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Back
                 </button>
 
                 <button id="play-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Play
                 </button>
 
                 <button id="next-btn"
-                    class="rounded-lg bg-yellow-950 px-5 py-2 text-md text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
+                    class="rounded-lg bg-yellow-950 px-5 py-2 text-base text-white hover:bg-yellow-800 disabled:cursor-not-allowed disabled:bg-stone-300">
                     Next
                 </button>
+
             </div>
 
         </div>
 
         <a href="index.html"
-            class="mt-5 inline-block rounded-lg bg-yellow-950 px-4 py-2 text-md text-white no-underline hover:bg-yellow-800">
+            class="mt-5 inline-block rounded-lg bg-yellow-950 px-4 py-2 text-base text-white no-underline hover:bg-yellow-800">
             Back to scanner
         </a>
 
