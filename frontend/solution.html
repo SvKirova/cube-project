@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rubik's Cube Solution</title>
+
+    <link rel="stylesheet" href="css/output.css">
+    <link rel="stylesheet" href="css/solution.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./node_modules/three/build/three.module.js",
+            "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <header class="solution-header">
+        <h1>Cube Solution Viewer</h1>
+        <p>Rotate and zoom to explore your Rubik's cube.</p>
+    </header>
+
+    <main class="solution-container">
+
+        <div id="cube-container"></div>
+        <div id="solution-controls">
+
+    <div id="step-info"></div>
+
+    <div id="move-sequence"></div>
+
+    <div class="playback-buttons">
+        <button id="back-btn">Back</button>
+        <button id="play-btn">Play</button>
+        <button id="next-btn">Next</button>
+    </div>
+
+</div>
+
+        <a href="index.html" class="back-button">
+            Back to scanner
+        </a>
+
+    </main>
+
+    <script type="module" src="js/cube.js"></script>
+
+</body>
+
+</html>

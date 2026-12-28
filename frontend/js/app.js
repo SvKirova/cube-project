@@ -684,6 +684,18 @@ function validateColorCounts() {
     }
 }
 
+function showSolution(moves, cubeFaces) {
+    sessionStorage.setItem(
+        "cubeSolution",
+        JSON.stringify({
+            moves: moves,
+            cube_faces: cubeFaces
+        })
+    );
+
+    window.location.href = "solution.html";
+}
+
 solveBtn.addEventListener("click", async function () {
     if (!correctedFaces || !hasValidColorCounts()) {
         validateColorCounts();
@@ -728,9 +740,7 @@ solveBtn.addEventListener("click", async function () {
         if (result.moves.length === 0) {
             correctionStatus.textContent = "Your cube is already solved!";
         } else {
-            correctionStatus.textContent =
-                "Your solution has " + result.moves.length +
-                " moves: " + result.moves.join(" ");
+            showSolution(result.moves, correctedFaces);
         }
     } catch (error) {
         correctionStatus.style.color = "#dc2626";
