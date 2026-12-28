@@ -127,5 +127,5 @@ def solve_classified_cube(cube_faces):
 
     except Exception as error:
         raise ValueError(
-            f"Kociemba could not solve the cube: {error}"
+            f"The cube cannot be solved. The colors you provided may not represent a valid cube configuration. Please check the detected colors and try again."
         )

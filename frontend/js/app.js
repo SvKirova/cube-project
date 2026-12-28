@@ -1,19 +1,34 @@
 const FACE_SIZE = 300;
+
 const FACES = [
     { id: "U", name: "Up", color: "#e5e7eb" },
     { id: "R", name: "Right", color: "#dc2626" },
     { id: "F", name: "Front", color: "#16a34a" },
     { id: "D", name: "Down", color: "#facc15" },
     { id: "L", name: "Left", color: "#f97316" },
-    { id: "B", name: "Back", color: "#2563eb" },
+    { id: "B", name: "Back", color: "#2563eb" }
 ];
+
+const COLOR_NAMES = {
+    U: "White",
+    R: "Red",
+    F: "Green",
+    D: "Yellow",
+    L: "Orange",
+    B: "Blue"
+};
+
+const API_URL = "http://127.0.0.1:8000";
 
 const faceData = {};
 
-FACES.forEach(
-    function (face) {
-        faceData[face.id] = { photo: null, corners: [], straightenedUrl: null };
-    });
+FACES.forEach(function (face) {
+    faceData[face.id] = {
+        photo: null,
+        corners: [],
+        straightenedUrl: null
+    };
+});
 
 let activeFaceId = "U";
 let draggedCornerIndex = -1;
@@ -26,7 +41,6 @@ const emptyText = document.getElementById("empty");
 const sendButton = document.getElementById("send");
 const statusText = document.getElementById("status");
 const hintText = document.getElementById("hint");
-
 const stage = document.getElementById("stage");
 
 const editorCanvas = document.getElementById("editor");
@@ -35,6 +49,15 @@ const editorCtx = editorCanvas.getContext("2d");
 const resultCanvas = document.getElementById("out");
 const resultCtx = resultCanvas.getContext("2d");
 
+const correctionPanel = document.getElementById("correction-panel");
+const correctionFaces = document.getElementById("correction-faces");
+const colorPalette = document.getElementById("color-palette");
+const solveBtn = document.getElementById("solve-btn");
+const correctionStatus = document.getElementById("correction-status");
+
+let correctedFaces = null;
+let selectedSticker = null;
+let referenceColors = {};
 
 function drawFaceList() {
     facesNav.innerHTML = "";
@@ -54,6 +77,7 @@ function drawFaceList() {
 
         const button = document.createElement("button");
         button.className = "face-btn";
+
         if (face.id === activeFaceId) {
             button.classList.add("is-active");
         }
@@ -73,10 +97,9 @@ function drawFaceList() {
         facesNav.appendChild(button);
     });
 
-    const allDone = FACES.every(
-        function (face) {
-            return faceData[face.id].straightenedUrl !== null;
-        });
+    const allDone = FACES.every(function (face) {
+        return faceData[face.id].straightenedUrl !== null;
+    });
 
     sendButton.disabled = !allDone;
 }
@@ -105,43 +128,74 @@ chooseButton.addEventListener("click", function () {
 
 fileInput.addEventListener("change", function (event) {
     const file = event.target.files[0];
+
     if (!file) return;
 
     const photo = new Image();
+    const imageUrl = URL.createObjectURL(file);
+
     photo.onload = function () {
         const face = faceData[activeFaceId];
+
         face.photo = photo;
         face.corners = [];
         face.straightenedUrl = null;
+
         fileInput.value = "";
+        statusText.textContent = "";
+
         selectFace(activeFaceId);
+
+        URL.revokeObjectURL(imageUrl);
     };
-    photo.src = URL.createObjectURL(file);
+
+    photo.onerror = function () {
+        statusText.textContent =
+            "We couldn't open this photo. Please choose another image.";
+
+        fileInput.value = "";
+        URL.revokeObjectURL(imageUrl);
+    };
+
+    photo.src = imageUrl;
 });
 
 resetButton.addEventListener("click", function () {
     const face = faceData[activeFaceId];
+
     face.corners = [];
     face.straightenedUrl = null;
+
     selectFace(activeFaceId);
 });
 
 function sizeEditorToPhoto() {
     const photo = faceData[activeFaceId].photo;
-    const width = Math.min(stage.clientWidth - 2, photo.naturalWidth, 720);
+
+    const width = Math.min(
+        stage.clientWidth - 2,
+        photo.naturalWidth,
+        720
+    );
+
     editorCanvas.width = width;
-    editorCanvas.height = Math.round(width * photo.naturalHeight / photo.naturalWidth);
+    editorCanvas.height = Math.round(
+        width * photo.naturalHeight / photo.naturalWidth
+    );
 }
 
 function editorScale() {
-    return editorCanvas.width / faceData[activeFaceId].photo.naturalWidth;
+    return editorCanvas.width /
+        faceData[activeFaceId].photo.naturalWidth;
 }
 
 function drawEditor() {
     const face = faceData[activeFaceId];
+
     if (!face.photo) return;
 
     const scale = editorScale();
+
     editorCtx.drawImage(
         face.photo,
         0,
@@ -204,10 +258,12 @@ function drawCornerMarkers(face, scale) {
 
 function updateHint() {
     const face = faceData[activeFaceId];
+
     if (!face.photo) {
         hintText.textContent = "Choose a photo of this face to get started.";
     } else if (face.corners.length < 4) {
-        hintText.textContent = "Click on corner " + (face.corners.length + 1) + " of 4.";
+        hintText.textContent =
+            "Click on corner " + (face.corners.length + 1) + " of 4.";
     } else {
         hintText.textContent = "You can drag the points to adjust them.";
     }
@@ -217,14 +273,25 @@ function refreshAfterCornerChange(saveResult) {
     drawEditor();
     updateHint();
     updateResult(saveResult);
-    if (saveResult) drawFaceList();
+
+    if (saveResult) {
+        drawFaceList();
+    }
 }
 
 function mousePositionInPhoto(event) {
     const box = editorCanvas.getBoundingClientRect();
-    const canvasX = (event.clientX - box.left) * editorCanvas.width / box.width;
-    const canvasY = (event.clientY - box.top) * editorCanvas.height / box.height;
-    return { x: canvasX / editorScale(), y: canvasY / editorScale() };
+
+    const canvasX =
+        (event.clientX - box.left) * editorCanvas.width / box.width;
+
+    const canvasY =
+        (event.clientY - box.top) * editorCanvas.height / box.height;
+
+    return {
+        x: canvasX / editorScale(),
+        y: canvasY / editorScale()
+    };
 }
 
 editorCanvas.addEventListener("pointerdown", function (event) {
@@ -233,9 +300,16 @@ editorCanvas.addEventListener("pointerdown", function (event) {
     const grabDistance = 16 / editorScale();
 
     draggedCornerIndex = -1;
+
     face.corners.forEach(function (corner, i) {
-        const distance = Math.hypot(corner.x - mouse.x, corner.y - mouse.y);
-        if (distance < grabDistance) draggedCornerIndex = i;
+        const distance = Math.hypot(
+            corner.x - mouse.x,
+            corner.y - mouse.y
+        );
+
+        if (distance < grabDistance) {
+            draggedCornerIndex = i;
+        }
     });
 
     if (draggedCornerIndex === -1 && face.corners.length < 4) {
@@ -259,11 +333,20 @@ editorCanvas.addEventListener("pointermove", function (event) {
     mouse.y = Math.max(0, Math.min(photo.naturalHeight, mouse.y));
 
     faceData[activeFaceId].corners[draggedCornerIndex] = mouse;
+
     refreshAfterCornerChange(false);
 });
 
 editorCanvas.addEventListener("pointerup", function () {
     if (draggedCornerIndex === -1) return;
+
+    draggedCornerIndex = -1;
+    refreshAfterCornerChange(true);
+});
+
+editorCanvas.addEventListener("pointercancel", function () {
+    if (draggedCornerIndex === -1) return;
+
     draggedCornerIndex = -1;
     refreshAfterCornerChange(true);
 });
@@ -277,23 +360,33 @@ window.addEventListener("resize", function () {
 
 function updateResult(saveResult) {
     const face = faceData[activeFaceId];
+
     resultCtx.clearRect(0, 0, FACE_SIZE, FACE_SIZE);
+
     if (face.corners.length < 4) return;
 
-    const straightened = straightenPhoto(face.photo, face.corners, FACE_SIZE);
+    const straightened = straightenPhoto(
+        face.photo,
+        face.corners,
+        FACE_SIZE
+    );
+
     resultCtx.drawImage(straightened, 0, 0);
+
     drawGridLines();
 
     if (saveResult) {
-        face.straightenedUrl = straightened.toDataURL("image/png");
+        face.straightenedUrl = resultCanvas.toDataURL("image/png");
     }
 }
 
 function drawGridLines() {
     resultCtx.strokeStyle = "rgba(255, 255, 255, 0.9)";
     resultCtx.lineWidth = 2;
+
     for (let i = 1; i < 3; i++) {
         const position = (i * FACE_SIZE) / 3;
+
         resultCtx.beginPath();
         resultCtx.moveTo(position, 0);
         resultCtx.lineTo(position, FACE_SIZE);
@@ -303,16 +396,14 @@ function drawGridLines() {
     }
 }
 
-const API_URL = "http://127.0.0.1:8000";
-
 sendButton.addEventListener("click", async function () {
     sendButton.disabled = true;
-    statusText.textContent = "Extracting colors...";
+    statusText.textContent = "Checking your cube photos...";
 
     try {
         const formData = new FormData();
-        for (const face of FACES) {
 
+        for (const face of FACES) {
             const blob = await (
                 await fetch(faceData[face.id].straightenedUrl)
             ).blob();
@@ -329,67 +420,46 @@ sendButton.addEventListener("click", async function () {
         );
 
         const data = await response.json();
+
         if (!response.ok) {
-            throw new Error(data.detail || "Color extraction failed");
+            throw new Error("Color extraction failed");
         }
 
-    statusText.textContent = "Classifying colors...";
+        statusText.textContent = "Identifying sticker colors...";
 
-const classifyResponse = await fetch(
-    API_URL + "/classify-colors",
-    {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-    }
-);
+        const classifyResponse = await fetch(
+            API_URL + "/classify-colors",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            }
+        );
 
-const classified = await classifyResponse.json();
+        const classified = await classifyResponse.json();
 
-if (!classifyResponse.ok) {
-    throw new Error(
-        classified.detail || "Color classification failed"
-    );
-}
+        if (!classifyResponse.ok) {
+            throw new Error("Color classification failed");
+        }
 
-showCorrectionPanel(classified.cube_faces, data.colors);
-
-statusText.textContent = "Please review the detected colors.";
+        showCorrectionPanel(classified.cube_faces, data.colors);
+        statusText.textContent = "";
     } catch (error) {
-        statusText.textContent = error.message;
+        statusText.textContent =
+            "We couldn't recognize the sticker colors. Please check your photos and try again.";
     } finally {
         sendButton.disabled = false;
+        drawFaceList();
     }
 });
 
-function showSolution(moves) {
-    if (moves.length === 0) {
-        statusText.textContent = "The cube is already solved!";
-        return;
-    }
-    statusText.textContent =
-        "Solution (" + moves.length + " moves): " +
-        moves.join(" ");
-}
-
-const correctionPanel = document.getElementById("correction-panel");
-const correctionFaces = document.getElementById("correction-faces");
-const colorPalette = document.getElementById("color-palette");
-const solveBtn = document.getElementById("solve-btn");
-const correctionStatus = document.getElementById("correction-status");
-
-let correctedFaces = null;
-let selectedSticker = null;
-let referenceColors = {};
-
 function showCorrectionPanel(cubeFaces, rawColors) {
-
     correctedFaces = JSON.parse(JSON.stringify(cubeFaces));
     selectedSticker = null;
 
-    FACES.forEach(face => {
+    FACES.forEach(function (face) {
         const rgb = rawColors[face.id][4];
 
         referenceColors[face.id] =
@@ -407,35 +477,40 @@ function showCorrectionPanel(cubeFaces, rawColors) {
 }
 
 function renderCorrectionFaces() {
-
     correctionFaces.innerHTML = "";
 
-    FACES.forEach(face => {
-
+    FACES.forEach(function (face) {
         const faceContainer = document.createElement("div");
-        faceContainer.className = "cube-face";
+
+        faceContainer.className =
+            "rounded-lg border border-stone-200 bg-rose-50 p-3 text-center sm:p-4";
 
         const title = document.createElement("h3");
+
         title.textContent = face.name;
+        title.className = "mb-3 font-poppins text-yellow-950";
 
         const grid = document.createElement("div");
-        grid.className = "sticker-grid";
 
-        correctedFaces[face.id].forEach((color, index) => {
+        grid.className =
+            "mx-auto grid w-[110px] grid-cols-3 gap-1 rounded-lg bg-neutral-800 p-[5px] min-[701px]:w-[150px]";
 
+        correctedFaces[face.id].forEach(function (color, index) {
             const sticker = document.createElement("button");
 
-            sticker.className = "sticker";
+            sticker.className =
+                "aspect-square cursor-pointer rounded border-2 border-transparent transition-all";
+
             sticker.type = "button";
             sticker.style.backgroundColor = referenceColors[color];
 
             sticker.setAttribute(
                 "aria-label",
-                `${face.name}, sticker ${index + 1}, color ${color}`
+                `${face.name}, sticker ${index + 1}, ${COLOR_NAMES[color]}`
             );
 
             if (index === 4) {
-                sticker.classList.add("center");
+                sticker.classList.add("cursor-not-allowed");
                 sticker.disabled = true;
             }
 
@@ -444,16 +519,20 @@ function renderCorrectionFaces() {
                 selectedSticker.face === face.id &&
                 selectedSticker.index === index
             ) {
-                sticker.classList.add("selected");
+                sticker.classList.add(
+                    "border-neutral-900",
+                    "outline-3",
+                    "outline-emerald-500"
+                );
             }
 
             sticker.addEventListener("click", function () {
-
                 selectedSticker = {
                     face: face.id,
                     index: index
                 };
 
+                correctionStatus.textContent = "";
                 renderCorrectionFaces();
             });
 
@@ -470,32 +549,35 @@ function renderCorrectionFaces() {
 }
 
 function renderColorPalette() {
-
     colorPalette.innerHTML = "";
 
-    FACES.forEach(face => {
-
+    FACES.forEach(function (face) {
         const button = document.createElement("button");
 
         button.type = "button";
-        button.className = "palette-color";
+
+        button.className =
+            "h-10 w-10 cursor-pointer rounded-full border border-stone-400 transition-transform hover:scale-110";
+
         button.style.backgroundColor = referenceColors[face.id];
-        button.title = face.name;
-        button.setAttribute("aria-label", face.name);
+        button.title = COLOR_NAMES[face.id];
+
+        button.setAttribute("aria-label", COLOR_NAMES[face.id]);
 
         button.addEventListener("click", function () {
-
             if (!selectedSticker) {
                 correctionStatus.textContent =
-                    "Please select a sticker first.";
+                    "Select a sticker first, then choose its correct color.";
 
+                correctionStatus.style.color = "#dc2626";
                 return;
             }
 
-            correctedFaces[selectedSticker.face]
-                          [selectedSticker.index] = face.id;
+            correctedFaces[selectedSticker.face][selectedSticker.index] =
+                face.id;
 
             selectedSticker = null;
+            correctionStatus.textContent = "";
 
             renderCorrectionFaces();
         });
@@ -505,58 +587,53 @@ function renderColorPalette() {
 }
 
 function validateColorCounts() {
-
     const counts = {};
 
-    FACES.forEach(face => {
+    FACES.forEach(function (face) {
         counts[face.id] = 0;
     });
 
-    Object.values(correctedFaces).forEach(stickers => {
-
-        stickers.forEach(color => {
+    Object.values(correctedFaces).forEach(function (stickers) {
+        stickers.forEach(function (color) {
             counts[color]++;
         });
     });
 
-    const invalidColors = FACES.filter(
-        face => counts[face.id] !== 9
-    );
+    const invalidColors = FACES.filter(function (face) {
+        return counts[face.id] !== 9;
+    });
 
     if (invalidColors.length > 0) {
+        const details = invalidColors.map(function (face) {
+            return `${COLOR_NAMES[face.id]}: ${counts[face.id]} stickers`;
+        });
 
         correctionStatus.textContent =
-            invalidColors.map(face =>
-                `${face.name}: ${counts[face.id]}/9`
-            ).join(" | ");
+            "Each color must have exactly 9 stickers. Please check: " +
+            details.join(", ") + ".";
 
         correctionStatus.style.color = "#dc2626";
-
         solveBtn.disabled = true;
-
     } else {
-
         correctionStatus.textContent =
-            "All color counts are correct.";
+            "All stickers look correct. You can solve your cube!";
 
         correctionStatus.style.color = "#15803d";
-
         solveBtn.disabled = false;
     }
 }
-solveBtn.addEventListener("click", async function () {
 
+solveBtn.addEventListener("click", async function () {
     if (!correctedFaces || solveBtn.disabled) {
         return;
     }
 
     solveBtn.disabled = true;
 
-    correctionStatus.textContent = "Solving the cube...";
+    correctionStatus.textContent = "Solving your cube...";
     correctionStatus.style.color = "#422006";
 
     try {
-
         const response = await fetch(API_URL + "/solve", {
             method: "POST",
             headers: {
@@ -570,32 +647,24 @@ solveBtn.addEventListener("click", async function () {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(
-                result.detail || "Could not solve the cube"
-            );
+            throw new Error("Could not solve the cube");
         }
 
         correctionStatus.style.color = "#15803d";
 
         if (result.moves.length === 0) {
-
             correctionStatus.textContent =
-                "The cube is already solved!";
-
+                "Your cube is already solved!";
         } else {
-
             correctionStatus.textContent =
-                "Solution (" + result.moves.length + " moves): " +
-                result.moves.join(" ");
+                "Your solution has " + result.moves.length +
+                " moves: " + result.moves.join(" ");
         }
-
     } catch (error) {
-
         correctionStatus.style.color = "#dc2626";
-        correctionStatus.textContent = error.message;
-
+        correctionStatus.textContent =
+            "We couldn't solve your cube. Please check the sticker colors and try again.";
     } finally {
-
         solveBtn.disabled = false;
     }
 });
